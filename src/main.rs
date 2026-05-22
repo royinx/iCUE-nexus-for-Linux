@@ -33,6 +33,11 @@ impl MemoryCanvas {
     }
     fn clear(&mut self) { self.pixels.fill(0); }
 
+    // 💡 加上這段：讓其他 Mode 可以拿到這串 &[u8] 傳給 ICueNexus 
+    pub fn pixels(&self) -> &[u8] {
+        &self.pixels
+    }
+
     fn draw_text_rusttype(&mut self, text: &str, x_offset: i32, y_offset: i32, scale_px: f32, color: Rgb888) {
         let font = Font::try_from_bytes(FONT_DATA).expect("Error constructing Font");
         let scale = Scale::uniform(scale_px);
