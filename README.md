@@ -11,36 +11,13 @@ A lightweight controller to run the **Corsair iCUE Nexus** on Linux.
 
 ---
 
-## 🚀 Quick Start
-
-```bash
-# 1. Build the Docker image
-docker build -t nexus_build .
-
-# 2. Run the container and mount workspace
-docker run --rm -it -v $PWD:/app -w /app nexus_build
-
-cd example
-
-# 3. launch with mode
-bash nexus_pad.sh clock
-bash nexus_pad.sh button 
-bash nexus_pad.sh todo
-
-```
-
----
-
-## **🕒 1. Clock Mode:** 
-    * If cannot find button from button.csv (missing file / button = 0 )
-
+## **🕒 Clock Mode:** 
 ![](img/clock.jpg)
         
 ---
 
-## **📱 2. Button Mode:** 
-    * Locate button.csv (next to nexus_pad.sh)
-    * button.csv have >= 1 rows.
+## **📱 Button Mode:** 
+![](img/button.jpg)
 
 `button.csv` supports complex command arguments, including nested spaces, commas, and double quotes.
 
@@ -55,11 +32,12 @@ button_name,button_command
 ```
 
 > 💡 **Tip:** To include literal double quotes inside a command (like the last row), escape them by using two consecutive double quotes "".
-![](img/button.jpg)
 
 ---
 
-## 📝 3. Todo Mode
+## 📝 Todo Mode
+
+![](img/todo.jpg)
 
 * **Storage:** Automatically saved to `todo.json` next to `nexus_pad.sh`.
 * **Layout & Style:** 
@@ -83,12 +61,73 @@ If `todo.json` does not exist, it will automatically generate one with default t
 }
 ```
 
-![](img/todo.jpg)
 ---
 
+## 🚀 Quick Start
+
+```bash
+# 1. Build the Docker image
+docker build -t nexus_build .
+
+# 2. Run the container and mount workspace
+docker run --rm -it -v $PWD:/app -w /app nexus_build
+
+cd example
+
+# 3. launch with mode
+bash nexus_pad.sh clock
+bash nexus_pad.sh button 
+bash nexus_pad.sh todo
+```
+
+### Setup device write permission
+```bash
+echo 'SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1b1c", ATTRS{idProduct}=="1b8e", MODE="0666"' | sudo tee /etc/udev/rules.d/99-icue-nexus.rules
+sudo udevadm control --reload-rules && sudo udevadm trigger
+```
 
 
-### 4. File Directory
+---
+
+### Auto Start Registration
+
+Create the systemd user service file:
+```bash
+nano ~/.config/systemd/user/nexus_pad.service
+```
+
+Paste the following config. Make sure to update `/home/user/` to your actual path (so `button.csv` and `todo.json` can be loaded correctly):
+
+```ini
+[Unit]
+Description=Corsair iCue Nexus Pad Startup Application
+After=graphical-session.target
+
+[Service]
+Type=simple
+Environment=DISPLAY=:1
+Environment=XAUTHORITY=%h/.Xauthority
+WorkingDirectory=/home/user/iCUE-nexus-for-Linux/example
+
+ExecStartPre=/bin/sleep 2
+ExecStart=/home/user/iCUE-nexus-for-Linux/target/release/nexus_pad button
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target
+```
+
+Enable and start the service instantly:
+
+```bash
+systemctl --user daemon-reload
+systemctl --user enable --now nexus_pad.service
+```
+
+---
+
+### File Directory
 ```
 .
 ├── Cargo.toml
