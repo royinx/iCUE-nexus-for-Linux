@@ -1,0 +1,7 @@
+button_name,button_command
+"Steam","steam"
+"MPV","mpv --force-window --idle"
+"Folder","dolphin"
+"Music Player","strawberry"
+"Airpod","bash ~/connect_airpod.sh"
+"Double Quote","zen-browser --search ""github, repository"""

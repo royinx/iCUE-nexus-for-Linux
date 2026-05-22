@@ -1,0 +1,13 @@
+[package]
+name = "nexus_pad"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+hidapi = "2.6"
+chrono = "0.4"
+ctrlc = "3.4"
+
+# ─── 替換為標準純 Rust 繪圖與字體庫 ───
+embedded-graphics = "0.8"
+rusttype = "0.9"
