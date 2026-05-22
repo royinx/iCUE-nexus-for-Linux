@@ -20,8 +20,12 @@ docker build -t nexus_build .
 # 2. Run the container and mount workspace
 docker run --rm -it -v $PWD:/app -w /app nexus_build
 
-# 3. Navigate to example and launch
-cd example && bash nexus_pad.sh
+cd example
+
+# 3. launch with mode
+nexus_pad.sh todo
+nexus_pad.sh clock
+nexus_pad.sh button 
 
 ```
 
@@ -51,3 +55,16 @@ button_name,button_command
 > 💡 **Tip:** To include literal double quotes inside a command (like the last row), escape them by using two consecutive double quotes "".
 
 ---
+
+
+
+
+src/
+├── main.rs
+├── icue_nexus.rs
+├── app_mode.rs      # 定義 Trait 的核心
+└── modes/           # 新建這個資料夾
+    ├── mod.rs       # 負責匯出子模組
+    ├── clock.rs     # 時鐘模式
+    ├── shortcut.rs  # 快捷鍵模式
+    └── todo.rs      # 待辦事項模式
